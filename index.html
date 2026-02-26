@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الجدول الرسمي لمناوبات الفريق - رمضان</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-page: #f4f6f9;
+            --bg-card: #ffffff;
+            --primary-navy: #152238; /* كحلي عميق */
+            --accent-gold: #c5a059; /* ذهبي رسمي */
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            
+            --work-bg: #eaf2f8;
+            --work-color: #1a5276;
+            --off-bg: #e8f6f3;
+            --off-color: #117a65;
+            
+            --row-odd: #ffffff;
+            --row-even: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            padding: 30px 15px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-navy);
+            font-weight: 800;
+            font-size: 28px;
+        }
+        .header-title i { color: var(--accent-gold); margin-left: 8px; }
+
+        .card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+            border-top: 4px solid var(--primary-navy);
+        }
+
+        .controls-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        select {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-navy);
+            outline: none;
+            flex-grow: 1;
+            min-width: 250px;
+            cursor: pointer;
+            background-color: #fff;
+            transition: 0.3s;
+        }
+        select:focus { border-color: var(--accent-gold); }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-all { background: #f1f5f9; color: var(--primary-navy); }
+        .btn-work { background: var(--work-bg); color: var(--work-color); border: 1px solid rgba(26, 82, 118, 0.2); }
+        .btn-off { background: var(--off-bg); color: var(--off-color); border: 1px solid rgba(17, 122, 101, 0.2); }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-right: auto;
+        }
+        .btn-toggle { background: var(--primary-navy); color: var(--accent-gold); }
+        .btn-print { background: var(--accent-gold); color: #fff; }
+        .btn-print:hover { background: #b08d48; }
+        
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn.active { opacity: 0.7; transform: scale(0.98); border-width: 2px; }
+
+        .table-wrapper {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        thead { background-color: var(--primary-navy); color: white; }
+        
+        th {
+            padding: 16px 15px;
+            text-align: right;
+            font-weight: 700;
+            font-size: 15px;
+            border-bottom: 3px solid var(--accent-gold);
+        }
+        th i { margin-left: 6px; }
+
+        td {
+            padding: 16px 15px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(odd) { background-color: var(--row-odd); }
+        tbody tr:nth-child(even) { background-color: var(--row-even); }
+        tbody tr:hover { background-color: #f1f5f9; }
+
+        .hide-work-col .col-work { display: none !important; }
+        .hide-off-col .col-off { display: none !important; }
+
+        /* =========================================
+           تصميم الأيام السابقة (الخط المنتصف عبر الصف)
+           ========================================= */
+        .past-day { 
+            background-color: #f8f9fa !important; 
+            opacity: 0.65; 
+            transition: 0.3s; 
+        }
+        .past-day .day-date strong { color: var(--text-muted); }
+        
+        /* الخط الممتد في الشاشات العادية */
+        .past-day td {
+            position: relative;
+        }
+        .past-day td::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #e57373; /* لون أحمر هادئ يدل على انتهاء اليوم */
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 3px;
+            border: 1px solid transparent;
+            position: relative;
+            z-index: 1; 
+        }
+        .badge-work { background: var(--work-bg); color: var(--work-color); border-color: rgba(26, 82, 118, 0.15); }
+        .badge-off { background: var(--off-bg); color: var(--off-color); border-color: rgba(17, 122, 101, 0.15); }
+        .badge-empty { color: var(--text-muted); font-size: 13px; font-weight: normal; }
+
+        .section-title { margin: 40px 0 20px; color: var(--primary-navy); font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .section-title::after { content: ''; flex: 1; height: 2px; background: var(--border-color); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
+        .stat-card { background: var(--primary-navy); border-radius: 12px; padding: 20px; color: white; border-bottom: 4px solid var(--accent-gold); box-shadow: 0 4px 15px rgba(21, 34, 56, 0.1); transition: transform 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card h4 { color: var(--accent-gold); font-size: 17px; margin-bottom: 12px; font-weight: 800; }
+        .stat-details { display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+        .stat-details div i { margin-left: 5px; opacity: 0.9; }
+
+        /* =========================================
+           إعدادات الطباعة الدقيقة (لورقة A4 أفقية واحدة)
+           ========================================= */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
+            @page {
+                size: A4 landscape; 
+                margin: 8mm; 
+            }
+
+            body {
+                background-color: #fff;
+                padding: 0;
+                margin: 0;
+            }
+
+            .controls-wrapper, 
+            .section-title, 
+            .stats-grid {
+                display: none !important;
+            }
+
+            .card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .header-title {
+                font-size: 20px !important;
+                color: var(--primary-navy) !important;
+                margin-top: 0 !important;
+                margin-bottom: 12px !important;
+            }
+
+            .table-wrapper {
+                border: 2px solid var(--primary-navy) !important;
+                border-radius: 0 !important;
+            }
+
+            table {
+                width: 100% !important;
+                page-break-inside: avoid !important;
+            }
+
+            th {
+                padding: 6px 10px !important;
+                font-size: 13px !important;
+            }
+
+            td {
+                padding: 4px 10px !important;
+                font-size: 11px !important;
+            }
+
+            .badge {
+                padding: 3px 8px !important;
+                font-size: 11px !important;
+                margin: 2px !important;
+            }
+
+            /* الاعتماد على المقاسات المطلوبة في الطباعة */
+            .day-date strong { font-size: 10px !important; }
+            .day-date small { font-size: 8px !important; }
+
+            .past-day {
+                opacity: 1 !important;
+                background-color: #f8fafc !important;
+            }
+            
+            /* ضمان طباعة خط الشطب الأحمر */
+            .past-day td::after {
+                background-color: #e57373 !important;
+            }
+        }
+
+        /* =========================================
+           استجابة الشاشات للهواتف
+           ========================================= */
+        @media screen and (max-width: 768px) {
+            .filter-group { flex-direction: column; align-items: stretch; }
+            .action-buttons { flex-direction: column; width: 100%; margin-right: 0; }
+            select, .btn { width: 100%; justify-content: center; }
+            
+            .table-wrapper { border: none; }
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            
+            tbody tr {
+                margin-bottom: 15px;
+                border-radius: 10px;
+                border: 1px solid var(--border-color);
+                box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+                padding: 5px 0;
+            }
+
+            td {
+                border-bottom: 1px solid var(--border-color);
+                position: relative;
+                padding-right: 38%;
+                padding-top: 15px;
+                padding-bottom: 15px;
+            }
+            td:last-child { border-bottom: none; }
+            
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                right: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-weight: 800;
+                color: var(--primary-navy);
+                font-size: 13px;
+            }
+
+            /* تعديل خط الشطب في الجوال ليكون خطاً واحداً أحمر يقطع البطاقة كاملة */
+            .past-day { position: relative; }
+            .past-day td::after { display: none; } 
+            .past-day::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                right: 0;
+                width: 100%;
+                height: 2px;
+                background-color: #e57373; /* لون أحمر للخط في الجوال */
+                z-index: 5;
+                pointer-events: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 class="header-title"><i class="fa-solid fa-building-user"></i> الجدول الرسمي لفترات العمل - رمضان</h2>
+
+    <div class="card controls-wrapper">
+        <div class="filter-group">
+            <select id="employeeSelect">
+                <option value="all">عرض جدول جميع الموظفين</option>
+                <option value="عاصم المالكي">عاصم المالكي</option>
+                <option value="عبدالله المغني">عبدالله المغني</option>
+                <option value="عبدالرحمن الضبيان">عبدالرحمن الضبيان</option>
+                <option value="محمد الحربي">محمد الحربي</option>
+                <option value="فايز الحربي">فايز الحربي</option>
+                <option value="سلطان البشري">سلطان البشري</option>
+                <option value="مساعد البلادي">مساعد البلادي</option>
+                <option value="محمد الزهراني">محمد الزهراني</option>
+            </select>
+
+            <button class="btn btn-all active" onclick="setFilter('all')"><i class="fa-solid fa-border-all"></i> الكل</button>
+            <button class="btn btn-work" onclick="setFilter('work')"><i class="fa-solid fa-briefcase"></i> أيام العمل</button>
+            <button class="btn btn-off" onclick="setFilter('off')"><i class="fa-solid fa-umbrella-beach"></i> أيام الإجازة</button>
+            
+            <div class="action-buttons">
+                <button id="togglePastBtn" class="btn btn-toggle" style="opacity: 0.7;" onclick="togglePastDays()"><i class="fa-solid fa-eye"></i> إظهار الأيام المنتهية</button>
+                <button class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة A4</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 0;">
+        <div class="table-wrapper">
+            <table id="mainTable">
+                <thead>
+                    <tr>
+                        <th style="width: 22%;"><i class="fa-regular fa-calendar-days"></i> اليوم والتاريخ</th>
+                        <th class="col-work" style="width: 39%;"><i class="fa-solid fa-user-tie"></i> الموظفون (على رأس العمل)</th>
+                        <th class="col-off" style="width: 39%;"><i class="fa-solid fa-house-user"></i> الموظفون (في إجازة)</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h3 class="section-title"><i class="fa-solid fa-chart-pie"></i> لوحة الإحصائيات الشاملة (2 إلى 24 رمضان)</h3>
+    <div class="stats-grid" id="allStatsGrid"></div>
+
+</div>
+
+<script>
+    const scheduleData = [
+        { day: "الخميس", date: "2 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني", "محمد الحربي"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان"], isPast: true },
+        { day: "الجمعة", date: "3 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني", "محمد الحربي"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان"], isPast: true },
+        { day: "السبت", date: "4 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الزهراني", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي"], isPast: true },
+        { day: "الأحد", date: "5 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الزهراني", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي"], isPast: true },
+        { day: "الإثنين", date: "6 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "فايز الحربي", "سلطان البشري", "مساعد البلادي"], off: ["محمد الحربي", "محمد الزهراني"], isPast: true },
+        { day: "الثلاثاء", date: "7 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "فايز الحربي", "سلطان البشري", "مساعد البلادي"], off: ["محمد الحربي", "محمد الزهراني"], isPast: true },
+        { day: "الأربعاء", date: "8 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي", "فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["لا يوجد"], isPast: true },
+        
+        { day: "الخميس", date: "9 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false },
+        { day: "الجمعة", date: "10 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false },
+        { day: "السبت", date: "11 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "الأحد", date: "12 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "الإثنين", date: "13 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "الثلاثاء", date: "14 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false },
+        { day: "الأربعاء", date: "15 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false },
+        { day: "الخميس", date: "16 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "الجمعة", date: "17 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "السبت", date: "18 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false },
+        { day: "الأحد", date: "19 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false },
+        { day: "الإثنين", date: "20 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "الثلاثاء", date: "21 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "الأربعاء", date: "22 رمضان", work: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], off: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], isPast: false },
+        { day: "الخميس", date: "23 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false },
+        { day: "الجمعة", date: "24 رمضان", work: ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي"], off: ["فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"], isPast: false }
+    ];
+
+    const allEmployees = ["عاصم المالكي", "عبدالله المغني", "عبدالرحمن الضبيان", "محمد الحربي", "فايز الحربي", "سلطان البشري", "مساعد البلادي", "محمد الزهراني"];
+    
+    let currentFilter = 'all'; 
+    let isPastVisible = false; // تم التعديل لتكون الأيام مخفية افتراضياً
+
+    function createBadges(namesArray, type) {
+        if(namesArray.length === 1 && namesArray[0] === "لا يوجد") {
+            return `<span class="badge-empty">-</span>`;
+        }
+        return namesArray.map(name => `<span class="badge badge-${type}">${name}</span>`).join('');
+    }
+
+    function togglePastDays() {
+        isPastVisible = !isPastVisible;
+        const btn = document.getElementById('togglePastBtn');
+        if(isPastVisible) {
+            btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> إخفاء الأيام المنتهية';
+            btn.style.opacity = "1";
+        } else {
+            btn.innerHTML = '<i class="fa-solid fa-eye"></i> إظهار الأيام المنتهية';
+            btn.style.opacity = "0.7";
+        }
+        renderTable();
+    }
+
+    function setFilter(filterType) {
+        currentFilter = filterType;
+        
+        document.querySelectorAll('.filter-group .btn:not(.btn-toggle):not(.btn-print)').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`.btn-${filterType}`).classList.add('active');
+        
+        const mainTable = document.getElementById('mainTable');
+        mainTable.className = ''; 
+        
+        if(filterType === 'work') {
+            mainTable.classList.add('hide-off-col');
+        } else if(filterType === 'off') {
+            mainTable.classList.add('hide-work-col');
+        }
+
+        renderTable();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        const selectedEmployee = document.getElementById('employeeSelect').value;
+        tbody.innerHTML = '';
+
+        scheduleData.forEach(row => {
+            if (!isPastVisible && row.isPast) return; 
+
+            let isWorking = row.work.includes(selectedEmployee);
+            let isOff = row.off.includes(selectedEmployee);
+            
+            let shouldShowRow = true;
+            if (selectedEmployee !== 'all') {
+                if (currentFilter === 'work' && !isWorking) shouldShowRow = false;
+                if (currentFilter === 'off' && !isOff) shouldShowRow = false;
+                if (currentFilter === 'all' && !isWorking && !isOff) shouldShowRow = false;
+            }
+
+            if (shouldShowRow) {
+                const tr = document.createElement('tr');
+                if(row.isPast) tr.classList.add('past-day');
+
+                let workContent = selectedEmployee !== 'all' && isWorking ? createBadges([selectedEmployee], 'work') : createBadges(row.work, 'work');
+                let offContent = selectedEmployee !== 'all' && isOff ? createBadges([selectedEmployee], 'off') : createBadges(row.off, 'off');
+                
+                if(selectedEmployee !== 'all') {
+                    if(!isWorking) workContent = `<span class="badge-empty">-</span>`;
+                    if(!isOff) offContent = `<span class="badge-empty">-</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td data-label="اليوم والتاريخ">
+                        <span class="day-date"><strong style="color:var(--primary-navy);">${row.day}</strong> <br> <small style="color:var(--text-muted);"><i class="fa-regular fa-clock"></i> ${row.date}</small></span>
+                        ${row.isPast ? '<br><span style="background:#e2e8f0; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:bold; color:#64748b; margin-top:3px; display:inline-block; position:relative; z-index:5;">منتهي</span>' : ''}
+                    </td>
+                    <td class="col-work" data-label="الموظفون (عمل)">${workContent}</td>
+                    <td class="col-off" data-label="الموظفون (إجازة)">${offContent}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+    }
+
+    function renderAllStats() {
+        const grid = document.getElementById('allStatsGrid');
+        let html = '';
+
+        allEmployees.forEach(emp => {
+            let workDays = 0;
+            let offDays = 0;
+            
+            scheduleData.forEach(row => {
+                if(row.work.includes(emp)) workDays++;
+                if(row.off.includes(emp)) offDays++;
+            });
+
+            html += `
+                <div class="stat-card">
+                    <h4><i class="fa-solid fa-circle-user"></i> ${emp}</h4>
+                    <div class="stat-details">
+                        <div style="color: #85c1e9;"><i class="fa-solid fa-briefcase"></i> عمل: ${workDays} يوم</div>
+                        <div style="color: #73c6b6;"><i class="fa-solid fa-umbrella-beach"></i> إجازة: ${offDays} أيام</div>
+                    </div>
+                </div>
+            `;
+        });
+        grid.innerHTML = html;
+    }
+
+    document.getElementById('employeeSelect').addEventListener('change', () => {
+        setFilter('all'); 
+    });
+
+    renderTable();
+    renderAllStats();
+</script>
+</body>
+</html>
